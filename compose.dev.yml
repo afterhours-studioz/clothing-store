@@ -1,0 +1,22 @@
+# Local Dev environment on Node 24 (matches Stage & Prod runtime)
+services:
+  web:
+    image: node:24-bookworm-slim
+    working_dir: /app
+    command: sh -c "npm ci && npm run dev"
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: development
+      APP_ENV: development
+      DATA_DIR: /data
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-dev-admin-password-123}
+      NEXT_TELEMETRY_DISABLED: "1"
+    volumes:
+      - .:/app
+      - dev_node_modules:/app/node_modules
+      - dev_storage:/data
+
+volumes:
+  dev_node_modules:
+  dev_storage:

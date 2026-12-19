@@ -146,3 +146,6 @@ export const messagesSince = (time: number) => (db().prepare('SELECT COUNT(*) AS
 
 /** Photo folders some product is using. */
 export const photosInUse = () => new Set(rows().map((r) => r.photos))
+
+/** Lightweight readiness probe for /api/health. */
+export const ping = () => Boolean(db().prepare('SELECT 1 AS ok').get())

@@ -1,0 +1,27 @@
+{$APP_DOMAIN:localhost} {
+	encode zstd gzip
+
+	# Allow 2x 25MB garment uploads + form overhead in /admin/photos
+	request_body {
+		max_size 60MB
+	}
+
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "SAMEORIGIN"
+		-Server
+	}
+
+	reverse_proxy app:3000 {
+		# Preserve Host & Proto (needed by admin cookie security and CSRF origin check)
+		header_up X-Forwarded-Proto {scheme}
+		header_up X-Forwarded-Host {host}
+
+		# cut-out.mjs can take up to 120s per upload pair
+		transport http {
+			response_header_timeout 180s
+			read_timeout 180s
+		}
+	}
+}
